@@ -30,3 +30,10 @@ This library exists for the case where a single threshold produces flapping outp
 - Equality with a threshold counts as crossing it: `update(10.0)` with a rise threshold of `10.0` turns the gate on; `update(5.0)` with a fall threshold of `5.0` turns it off. The thresholds are decisive boundaries, not ambiguous points.
 - `NaN` comparisons are unordered, so a `NaN` reading leaves the state unchanged. This is deliberate: rejecting `NaN` would require the caller to filter it anyway, and holding the previous state is the least surprising silent behaviour.
 - Readings are coerced to `float`. Passing `int` thresholds or readings works; passing non-numeric types raises `ValueError`.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
